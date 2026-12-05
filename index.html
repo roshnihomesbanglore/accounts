@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roshni Homes – Maintenance Calculator</title>
+<style>
+:root{--bg:#eef1f6;--panel:#fff;--ink:#14213d;--mute:#5b6577;--line:#d5dbe6;--navy:#0b2a5b;--accent:#0b5cad;--field:#f7f9fc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--panel:#172033;--ink:#e6ebf5;--mute:#9aa7bd;--line:#2a3550;--accent:#6fb0ff;--field:#0f1829}}
+:root[data-theme="dark"]{--bg:#0e1522;--panel:#172033;--ink:#e6ebf5;--mute:#9aa7bd;--line:#2a3550;--accent:#6fb0ff;--field:#0f1829}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:22px;margin:0}.sub{color:var(--mute);font-size:13px}
+.btn{border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;background:var(--navy);color:#fff}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-size:15px;margin:0 0 12px}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+label span{color:var(--mute)}
+input{background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;width:120px;text-align:right}
+input[type=text],input[type=month]{text-align:left}
+.ut{width:100%;border-collapse:collapse;font-size:13px}
+.ut th{text-align:left;color:var(--mute);font-weight:500;padding:2px 4px}
+.ut td{padding:3px 4px}.ut input{width:100%;padding:5px 6px}
+.ut td:nth-child(1){width:70px}.ut td:nth-child(3),.ut td:nth-child(4),.ut td:nth-child(5){width:96px}.ut{max-width:720px}
+.hint{color:var(--mute);font-size:12px;margin:8px 0 0}
+.cx{display:flex;gap:6px;margin:7px 0}.cx input[type=text]{flex:1;width:auto;min-width:0}.cx input[type=number]{width:100px}.cx .btn{padding:4px 10px}
+.scroll{overflow-x:auto}
+/* statement – always paper-white */
+.sheet{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:22px 20px;min-width:980px}
+.sheet h2{margin:0;text-align:center;color:var(--navy);font-size:26px;letter-spacing:.5px}
+.sheet .m{text-align:center;color:#1565a8;font-weight:600;font-size:13px;margin:2px 0 14px}
+table.s{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.s th{background:var(--navy);color:#fff;padding:6px 5px;font-weight:600;text-align:center;border:1px solid #fff3}
+.s th small{display:block;font-weight:400;opacity:.85}
+.s td{padding:5px 6px;border:1px solid #cfd6e2;text-align:right}
+.s td:first-child{text-align:left;font-weight:500}
+.s tr.arr td{color:#c00000;font-weight:700}
+.s tr.tot td{background:#eaf1fb;color:var(--navy);font-weight:700;font-size:14px;border-top:2px solid var(--navy)}
+.s tr.cnt td{color:#555}
+.s td:last-child{font-weight:700;background:#f4f7fb}
+.s tr.tot td:last-child{background:#d8e5f7}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 24px;margin-top:16px;font-size:13px}
+.sum div{display:flex;justify-content:space-between;border-bottom:1px solid #dde3ee;padding:3px 0}
+.sum b{font-variant-numeric:tabular-nums}
+.foot{margin-top:14px;font-size:11.5px;color:#555}
+@media print{
+@page{size:A4 landscape;margin:0}
+html,body{background:#fff!important}:root{padding:0}
+.noprint{display:none!important}
+.wrap{padding:8mm;max-width:none}.scroll{overflow:visible}
+.sheet{border:2.5px solid #0b2a5b;outline:1px solid #0b2a5b;outline-offset:-7px;border-radius:0;padding:10mm 9mm;min-width:0;width:100%;min-height:190mm;display:flex;flex-direction:column;break-inside:avoid}
+.sheet h2{font-size:28px}.sheet .m{margin-bottom:18px;font-size:14px}
+.s{font-size:11.5px}.s th{padding:7px 4px}.s td{padding:6px 5px}.s tr.tot td{font-size:13px}
+.sum{margin-top:18px;font-size:12px}.foot{margin-top:auto;padding-top:14px}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<style>
+@media screen{
+:root{--navy2:#13407f;--shadow:0 1px 2px rgba(15,30,60,.06),0 6px 20px rgba(15,30,60,.07)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:30}
+.wrap{max-width:1180px;padding:0 16px 56px}
+.appbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -16px 16px;padding:12px 16px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.22);border-radius:0 0 14px 14px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:40px;height:40px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;flex:none}
+.brand b{display:block;font-size:17px}.brand small{display:block;opacity:.8;font-size:12px}
+.appbar .btn{background:#fff;color:var(--navy);white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi span{display:block;color:var(--mute);font-size:12px}.kpi b{font-size:20px;font-variant-numeric:tabular-nums}
+.kpi:first-child{background:var(--navy);border-color:var(--navy);color:#fff}.kpi:first-child span{color:#cfe0f7}
+.tabs{display:flex;gap:6px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--mute);font:inherit;font-weight:600;padding:11px 8px;border-radius:9px;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff}
+.pane{display:none}.pane.active{display:block}
+.card{border-radius:14px;box-shadow:var(--shadow);padding:18px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+label{margin:11px 0}
+input{min-height:40px;font-size:16px;border-radius:8px;width:130px}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+input[type=checkbox]{min-height:0;width:22px;height:22px}
+.btn{min-height:40px;border-radius:10px}
+.sheet{box-shadow:var(--shadow);border-radius:10px}
+.s td:first-child,.s th:first-child{position:sticky;left:0;z-index:1;background:#fff}
+.s th:first-child{background:var(--navy)}.s tr.tot td:first-child{background:#eaf1fb}
+.swipe{display:none}
+}
+@media screen and (max-width:700px){
+.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:17px}
+.appbar .btn{padding:9px 12px;font-size:14px}.brand small{display:none}
+label{flex-direction:column;align-items:stretch;gap:4px}label input{width:100%}
+label:has(input[type=checkbox]){flex-direction:row;align-items:center;justify-content:space-between}
+.cx{flex-wrap:wrap}.cx input[type=text]{flex:1 1 100%}.cx input[type=number]{flex:1;width:auto}
+.ut{max-width:none}.ut tr:first-child{display:none}
+.ut tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ut td{width:auto!important;padding:0}
+.ut td::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);margin-bottom:2px}
+.swipe{display:block;text-align:center;margin:0 0 8px}
+}
+@media print{.pane{display:block!important}#pane-in{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="appbar noprint"><div class="brand"><span class="logo">RH</span><div><b>Roshni Homes</b><small>Maintenance calculator · <span id="saved">Auto-saves on this device</span></small></div></div><button class="btn" id="print2">⬇ Save as PDF / Print</button></header>
+  <div class="top noprint" style="display:none">
+    <div><h1>Roshni Homes – maintenance calculator</h1><div class="sub">Edit any value below. The statement updates instantly and saves on this device.</div></div>
+    <div style="display:flex;gap:8px"><button class="btn alt" id="reset">Reset to defaults</button><button class="btn" id="print">Save as PDF / Print</button></div>
+  </div>
+  <div class="kpis noprint" id="kpis"></div>
+  <nav class="tabs noprint"><button data-t="in" class="on">1 · Enter details</button><button data-t="st">2 · Statement preview</button></nav>
+  <div id="pane-in" class="pane noprint"><div class="grid" id="forms"></div><div style="text-align:center"><button class="btn alt" id="reset2">Reset to defaults</button></div></div>
+  <div id="pane-st" class="pane"><p class="hint swipe noprint">Swipe sideways to see every flat →</p><div class="scroll"><div class="sheet" id="sheet"></div></div></div>
+</div>
+<script>
+const KEY='roshni-maint-v1';
+const DEF=()=>({
+  month:'2026-11',tankers:29,rate:700,
+  shops:[{n:'Chicken Shop',fixed:1000,ded:1000,arr:0},{n:'KPN Fresh',fixed:4000,ded:2000,arr:0}],
+  exp:[['Electricity bill',0],['Diesel',2100],['Security charges',11000],['Pit cleaning charges',3000],['CCTV – Internet',707],['Building Maintenance Fund / Corpus Fund',0],['Garbage removal',900]],
+  units:[['101','Mary A',4],['102','Biju',4],['103','Jeffry',3],['201','Jerin',3],['202','Biju',2],['203','Vikram',2],['300','Jayamohan',0],['301','John',3],['302','Prabhat',4]].map(u=>({no:u[0],name:u[1],heads:u[2],arr:0,guest:0}))
+});
+let S=DEF();
+try{const r=localStorage.getItem(KEY);if(r){S=JSON.parse(r);S.exp=S.exp.filter(e=>e[0]!=='Lift AMC (partial)'&&!(e[0]==='Water tank cleaning'&&!e[2]));S.units.forEach(u=>{if(u.name==='Jai Mohan')u.name='Jayamohan'});if(!S.exp.some(e=>e[0].startsWith('Building Maintenance Fund')))S.exp.splice(5,0,['Building Maintenance Fund / Corpus Fund',0])}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));const s=document.getElementById('saved');if(s)s.textContent='Saved ✓ '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f2=n=>n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f0=n=>n.toLocaleString('en-IN',{maximumFractionDigits:0});
+
+function field(label,val,cb,type='number'){
+  const l=document.createElement('label');l.innerHTML='<span>'+label+'</span>';
+  const i=document.createElement('input');i.type=type;if(type==='number'){i.step='any';i.inputMode='decimal'}i.value=val;
+  i.oninput=()=>{cb(type==='number'?(parseFloat(i.value)||0):i.value);save();draw()};
+  l.append(i);return l;
+}
+function card(title){const c=document.createElement('div');c.className='card';c.innerHTML='<h2>'+title+'</h2>';return c}
+
+function build(){
+  const F=document.getElementById('forms');F.innerHTML='';
+  let c=card('Month and water');
+  c.append(field('Statement month',S.month,v=>S.month=v,'month'),
+    field('Number of tankers',S.tankers,v=>S.tankers=v),
+    field('Rate per tanker (₹)',S.rate,v=>S.rate=v),
+    field('Fund status – available in account (₹)',S.fund||0,v=>S.fund=v));
+  {const l=document.createElement('label');l.innerHTML='<span>Show fund status on printout</span>';const k=document.createElement('input');k.type='checkbox';k.checked=S.showFund!==false;k.style.width='auto';k.onchange=()=>{S.showFund=k.checked;save();draw()};l.append(k);c.append(l)}
+  c.insertAdjacentHTML('beforeend','<p class="hint">Water left after the shops’ share is divided per head, using the head counts in the flats table.</p>');
+  F.append(c);
+
+  c=card('Shops (fixed water charge)');
+  S.shops.forEach((s,i)=>{
+    c.append(field(s.n+' – billed (₹)',s.fixed,v=>S.shops[i].fixed=v),
+      field(s.n+' – deducted from tanker pool (₹)',s.ded,v=>S.shops[i].ded=v),
+      field(s.n+' – arrears (₹)',s.arr,v=>S.shops[i].arr=v));
+  });
+  c.insertAdjacentHTML('beforeend','<p class="hint">“Billed” is what the shop pays. “Deducted” is the water cost taken off the tanker bill before the per-head split.</p>');
+  F.append(c);
+
+  c=card('Shared expenses (split equally across flats)');
+  S.exp.forEach((e,i)=>{
+    if(!e[2]){c.append(field(e[0]+' (₹)',e[1],v=>S.exp[i][1]=v));return}
+    const d=document.createElement('div');d.className='cx';
+    const n=document.createElement('input');n.type='text';n.placeholder='Expense name';n.value=e[0];
+    n.oninput=()=>{S.exp[i][0]=n.value;save();draw()};
+    const a=document.createElement('input');a.type='number';a.step='any';a.value=e[1];
+    a.oninput=()=>{S.exp[i][1]=parseFloat(a.value)||0;save();draw()};
+    const x=document.createElement('button');x.className='btn alt';x.textContent='✕';x.title='Remove';x.setAttribute('aria-label','Remove expense');
+    x.onclick=()=>{S.exp.splice(i,1);save();build();draw()};
+    d.append(n,a,x);c.append(d);
+  });
+  const add=document.createElement('button');add.className='btn alt';add.textContent='+ Add expense';add.style.marginTop='8px';
+  add.onclick=()=>{S.exp.push(['',0,1]);save();build();draw();const ins=document.querySelectorAll('.cx input[type=text]');if(ins.length)ins[ins.length-1].focus()};
+  c.append(add);
+  c.insertAdjacentHTML('beforeend','<p class="hint">Only expenses with an amount above 0 appear on the statement and the PDF.</p>');
+  F.append(c);
+
+  c=card('Flats, residents, arrears and guests');c.style.gridColumn='1/-1';
+  const t=document.createElement('table');t.className='ut';
+  t.innerHTML='<tr><th>Flat</th><th>Name</th><th>Heads</th><th>Arrears ₹</th><th>Guest water ₹</th></tr>';
+  S.units.forEach((u,i)=>{
+    const r=t.insertRow();
+    [['no','text'],['name','text'],['heads','number'],['arr','number'],['guest','number']].forEach(([k,ty])=>{
+      const i2=document.createElement('input');i2.type=ty;if(ty==='number')i2.inputMode='decimal';i2.value=u[k]===undefined?0:u[k];if(ty==='number'){i2.step='any';i2.min=0}
+      i2.oninput=()=>{S.units[i][k]=ty==='number'?(parseFloat(i2.value)||0):i2.value;save();draw()};
+      const td=r.insertCell();td.dataset.l={no:'Flat',name:'Name',heads:'Heads',arr:'Arrears ₹',guest:'Guest water ₹'}[k];td.append(i2);
+    });
+  });
+  c.append(t);c.insertAdjacentHTML('beforeend','<p class="hint">Guest water: extra charge for a flat with guests (e.g. 500). It is deducted from the tanker pool and added to that flat’s water charge.</p>');F.append(c);
+}
+
+function draw(){
+  const N=S.units.length,waterCost=S.tankers*S.rate;
+  const ded=S.shops.reduce((a,s)=>a+s.ded,0),gT=S.units.reduce((a,u)=>a+(u.guest||0),0),pool=waterCost-ded-gT;
+  const heads=S.units.reduce((a,u)=>a+u.heads,0),perHead=heads?pool/heads:0;
+  const cols=[];
+  S.shops.forEach(s=>cols.push({h:'Shop',n:s.n,arr:s.arr,water:s.fixed,oth:S.exp.map(()=>null),heads:0,guest:0,shop:1}));
+  S.units.forEach(u=>cols.push({h:u.no,n:u.name,arr:u.arr,water:u.heads*perHead,guest:u.guest||0,oth:S.exp.map(e=>e[1]/N),heads:u.heads}));
+  cols.forEach(c=>{c.tot=Math.round(c.arr+c.water+c.guest+c.oth.reduce((a,b)=>a+(b||0),0))});
+  const row=(label,fn,fmt,cls='')=>{
+    const vals=cols.map(fn);const sum=vals.reduce((a,b)=>a+(b||0),0);
+    return '<tr class="'+cls+'"><td>'+label+'</td>'+vals.map(v=>'<td>'+(v===null?'':fmt(v))+'</td>').join('')+'<td>'+fmt(sum)+'</td></tr>';
+  };
+  const [y,m]=S.month.split('-').map(Number);
+  const mon=new Date(y||2026,(m||1)-1,1).toLocaleString('en-US',{month:'long',year:'numeric'}).toUpperCase();
+  const grand=cols.reduce((a,c)=>a+c.tot,0);
+  let h='<h2>ROSHNI HOMES</h2><div class="m">Maintenance details for the month of '+esc(mon)+'</div>';
+  h+='<table class="s"><tr><th>PARTICULARS</th>'+cols.map(c=>'<th>'+esc(c.h)+'<small>'+esc(c.n)+'</small></th>').join('')+'<th>TOTAL</th></tr>';
+  h+=row('Arrears',c=>c.arr,f2,'arr');
+  h+=row('Water',c=>c.water,f2);if(gT>0)h+=row('Guest water charges',c=>c.shop?null:c.guest,f2);
+  S.exp.forEach((e,i)=>{if(e[1]>0)h+=row(esc(e[0]||'Other expense'),c=>c.oth[i],f2)});
+  h+=row('TOTAL (rounded)',c=>c.tot,f0,'tot');
+  h+=row('Head count',c=>c.shop?null:c.heads,f0,'cnt');
+  h+='</table>';
+  h+='<div class="sum">'+[
+    ['No. of tankers',f0(S.tankers)],['Rate per tanker','₹'+f2(S.rate)],['Water cost','₹'+f2(waterCost)],
+    ...S.shops.map(s=>[esc(s.n)+' (deducted)','₹'+f2(s.ded)]),
+    ...(gT>0?[['Guest charges (deducted)','₹'+f2(gT)]]:[]),['Balance shareable','₹'+f2(pool)],['Total heads',f0(heads)],['Water cost per head','₹'+f2(perHead)],
+    ['Flats sharing other costs',f0(N)],['Total to collect','₹'+f0(grand)],...(S.showFund!==false?[['Fund status (available in account)','₹'+f2(S.fund||0)]]:[])].map(a=>'<div><span>'+a[0]+'</span><b>'+a[1]+'</b></div>').join('')+'</div>';
+  h+='<div class="foot">Water is shared per head; all other expenses are split equally across the '+N+' flats. Each unit’s total is rounded to the nearest rupee.</div>';
+  document.getElementById('sheet').innerHTML=h;
+  document.getElementById('kpis').innerHTML=[['Total to collect','₹'+f0(grand)],['Water per head','₹'+f2(perHead)],['Water cost','₹'+f0(waterCost)],['Total heads',f0(heads)]].map(a=>'<div class="kpi"><span>'+a[0]+'</span><b>'+a[1]+'</b></div>').join('');
+}
+document.getElementById('print').onclick=()=>window.print();
+document.getElementById('reset').onclick=()=>{if(confirm('Reset all values to the defaults?')){S=DEF();save();build();draw()}};
+build();draw();
+function tab(n){document.getElementById('pane-in').classList.toggle('active',n==='in');document.getElementById('pane-st').classList.toggle('active',n==='st');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===n));window.scrollTo({top:0})}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+document.getElementById('print2').onclick=()=>{tab('st');setTimeout(()=>window.print(),80)};
+document.getElementById('reset2').onclick=()=>document.getElementById('reset').click();
+tab('in');
+</script>
+</body>
+</html>
