@@ -124,11 +124,11 @@ const KEY='roshni-maint-v1';
 const DEF=()=>({
   month:'2026-11',tankers:29,rate:700,
   shops:[{n:'Chicken Shop',fixed:1000,ded:1000,arr:0},{n:'KPN Fresh',fixed:4000,ded:2000,arr:0}],
-  exp:[['Electricity bill',0],['Diesel',2100],['Security charges',11000],['Pit cleaning charges',3000],['CCTV – Internet',707],['Building Maintenance Fund / Corpus Fund',0],['Garbage removal',900]],
+  exp:[['Electricity bill',0],['Diesel',2100],['Security charges',11000],['Pit cleaning charges',3000],['CCTV – Internet',707],['Maintenance Fund',0],['Garbage removal',900]],
   units:[['101','Mary A',4],['102','Biju',4],['103','Jeffry',3],['201','Jerin',3],['202','Biju',2],['203','Vikram',2],['300','Jayamohan',0],['301','John',3],['302','Prabhat',4]].map(u=>({no:u[0],name:u[1],heads:u[2],arr:0,guest:0}))
 });
 let S=DEF();
-try{const r=localStorage.getItem(KEY);if(r){S=JSON.parse(r);S.exp=S.exp.filter(e=>e[0]!=='Lift AMC (partial)'&&!(e[0]==='Water tank cleaning'&&!e[2]));S.units.forEach(u=>{if(u.name==='Jai Mohan')u.name='Jayamohan'});if(!S.exp.some(e=>e[0].startsWith('Building Maintenance Fund')))S.exp.splice(5,0,['Building Maintenance Fund / Corpus Fund',0])}}catch(e){}
+try{const r=localStorage.getItem(KEY);if(r){S=JSON.parse(r);S.exp=S.exp.filter(e=>e[0]!=='Lift AMC (partial)'&&!(e[0]==='Water tank cleaning'&&!e[2]));S.units.forEach(u=>{if(u.name==='Jai Mohan')u.name='Jayamohan'});S.exp.forEach(e=>{if(e[0].startsWith('Building Maintenance Fund'))e[0]='Maintenance Fund'});if(!S.exp.some(e=>e[0]==='Maintenance Fund'))S.exp.splice(5,0,['Maintenance Fund',0])}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));const s=document.getElementById('saved');if(s)s.textContent='Saved ✓ '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f2=n=>n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -159,7 +159,7 @@ function build(){
       field(s.n+' – deducted from tanker pool (₹)',s.ded,v=>S.shops[i].ded=v),
       field(s.n+' – arrears (₹)',s.arr,v=>S.shops[i].arr=v));
   });
-  c.insertAdjacentHTML('beforeend','<p class="hint">“Billed” is what the shop pays. “Deducted” is the water cost taken off the tanker bill before the per-head split.</p>');
+  c.insertAdjacentHTML('beforeend','<p class="hint">“Billed” is what the shop pays. “Deducted” is the water cost taken off the tanker bill before the per-head split. Any balance (billed minus deducted) is credited to the Maintenance Fund.</p>');
   F.append(c);
 
   c=card('Shared expenses (split equally across flats)');
@@ -182,16 +182,16 @@ function build(){
 
   c=card('Flats, residents, arrears and guests');c.style.gridColumn='1/-1';
   const t=document.createElement('table');t.className='ut';
-  t.innerHTML='<tr><th>Flat</th><th>Name</th><th>Heads</th><th>Arrears ₹</th><th>Guest water ₹</th></tr>';
+  t.innerHTML='<tr><th>Flat</th><th>Name</th><th>Heads</th><th>Arrears ₹</th><th>Guest/Extra water ₹</th></tr>';
   S.units.forEach((u,i)=>{
     const r=t.insertRow();
     [['no','text'],['name','text'],['heads','number'],['arr','number'],['guest','number']].forEach(([k,ty])=>{
       const i2=document.createElement('input');i2.type=ty;if(ty==='number')i2.inputMode='decimal';i2.value=u[k]===undefined?0:u[k];if(ty==='number'){i2.step='any';i2.min=0}
       i2.oninput=()=>{S.units[i][k]=ty==='number'?(parseFloat(i2.value)||0):i2.value;save();draw()};
-      const td=r.insertCell();td.dataset.l={no:'Flat',name:'Name',heads:'Heads',arr:'Arrears ₹',guest:'Guest water ₹'}[k];td.append(i2);
+      const td=r.insertCell();td.dataset.l={no:'Flat',name:'Name',heads:'Heads',arr:'Arrears ₹',guest:'Guest/Extra water ₹'}[k];td.append(i2);
     });
   });
-  c.append(t);c.insertAdjacentHTML('beforeend','<p class="hint">Guest water: extra charge for a flat with guests (e.g. 500). It is deducted from the tanker pool and added to that flat’s water charge.</p>');F.append(c);
+  c.append(t);c.insertAdjacentHTML('beforeend','<p class="hint">Guest/Extra water: extra charge for a flat with guests (e.g. 500). It is deducted from the tanker pool and added to that flat’s water charge.</p>');F.append(c);
 }
 
 function draw(){
@@ -199,7 +199,8 @@ function draw(){
   const ded=S.shops.reduce((a,s)=>a+s.ded,0),gT=S.units.reduce((a,u)=>a+(u.guest||0),0),pool=waterCost-ded-gT;
   const heads=S.units.reduce((a,u)=>a+u.heads,0),perHead=heads?pool/heads:0;
   const cols=[];
-  S.shops.forEach(s=>cols.push({h:'Shop',n:s.n,arr:s.arr,water:s.fixed,oth:S.exp.map(()=>null),heads:0,guest:0,shop:1}));
+  const fi=S.exp.findIndex(e=>e[0]==='Maintenance Fund');let fpT=0;
+  S.shops.forEach(s=>{const fp=fi>=0?Math.max(0,s.fixed-s.ded):0;fpT+=fp;cols.push({h:'Shop',n:s.n,arr:s.arr,water:s.fixed-fp,oth:S.exp.map((e,i)=>i===fi?fp:null),heads:0,guest:0,shop:1});});
   S.units.forEach(u=>cols.push({h:u.no,n:u.name,arr:u.arr,water:u.heads*perHead,guest:u.guest||0,oth:S.exp.map(e=>e[1]/N),heads:u.heads}));
   cols.forEach(c=>{c.tot=Math.round(c.arr+c.water+c.guest+c.oth.reduce((a,b)=>a+(b||0),0))});
   const row=(label,fn,fmt,cls='')=>{
@@ -212,15 +213,15 @@ function draw(){
   let h='<h2>ROSHNI HOMES</h2><div class="m">Maintenance details for the month of '+esc(mon)+'</div>';
   h+='<table class="s"><tr><th>PARTICULARS</th>'+cols.map(c=>'<th>'+esc(c.h)+'<small>'+esc(c.n)+'</small></th>').join('')+'<th>TOTAL</th></tr>';
   h+=row('Arrears',c=>c.arr,f2,'arr');
-  h+=row('Water',c=>c.water,f2);if(gT>0)h+=row('Guest water charges',c=>c.shop?null:c.guest,f2);
-  S.exp.forEach((e,i)=>{if(e[1]>0)h+=row(esc(e[0]||'Other expense'),c=>c.oth[i],f2)});
+  h+=row('Water',c=>c.water,f2);if(gT>0)h+=row('Guest/Extra Water Charges',c=>c.shop?null:c.guest,f2);
+  S.exp.forEach((e,i)=>{if(e[1]>0||cols.some(c=>c.oth[i]>0))h+=row(esc(e[0]||'Other expense'),c=>c.oth[i],f2)});
   h+=row('TOTAL (rounded)',c=>c.tot,f0,'tot');
   h+=row('Head count',c=>c.shop?null:c.heads,f0,'cnt');
   h+='</table>';
   h+='<div class="sum">'+[
     ['No. of tankers',f0(S.tankers)],['Rate per tanker','₹'+f2(S.rate)],['Water cost','₹'+f2(waterCost)],
     ...S.shops.map(s=>[esc(s.n)+' (deducted)','₹'+f2(s.ded)]),
-    ...(gT>0?[['Guest charges (deducted)','₹'+f2(gT)]]:[]),['Balance shareable','₹'+f2(pool)],['Total heads',f0(heads)],['Water cost per head','₹'+f2(perHead)],
+    ...(fpT>0?[['To Maintenance Fund (shop balance)','₹'+f2(fpT)]]:[]),...(gT>0?[['Guest/Extra water (deducted)','₹'+f2(gT)]]:[]),['Balance shareable','₹'+f2(pool)],['Total heads',f0(heads)],['Water cost per head','₹'+f2(perHead)],
     ['Flats sharing other costs',f0(N)],['Total to collect','₹'+f0(grand)],...(S.showFund!==false?[['Fund status (available in account)','₹'+f2(S.fund||0)]]:[])].map(a=>'<div><span>'+a[0]+'</span><b>'+a[1]+'</b></div>').join('')+'</div>';
   h+='<div class="foot">Water is shared per head; all other expenses are split equally across the '+N+' flats. Each unit’s total is rounded to the nearest rupee.</div>';
   document.getElementById('sheet').innerHTML=h;
